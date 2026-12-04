@@ -1,0 +1,56 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "scm/carousel-slide",
+	"version": "1.1.0",
+	"title": "Carousel Slide",
+	"category": "design",
+	"icon": "cover-image",
+	"description": "A single slide. Add any blocks inside it.",
+	"textdomain": "interactive-carousel",
+	"parent": [
+		"scm/carousel-slides"
+	],
+	"supports": {
+		"anchor": true,
+		"html": false,
+		"reusable": false,
+		"interactivity": true,
+		"color": {
+			"gradients": true,
+			"link": true,
+			"heading": true,
+			"button": true
+		},
+		"background": {
+			"backgroundImage": true,
+			"backgroundSize": true
+		},
+		"dimensions": {
+			"minHeight": true
+		},
+		"shadow": true,
+		"spacing": {
+			"padding": true,
+			"blockGap": true
+		},
+		"typography": {
+			"fontSize": true,
+			"lineHeight": true
+		},
+		"__experimentalBorder": {
+			"color": true,
+			"radius": true,
+			"style": true,
+			"width": true
+		},
+		"layout": {
+			"allowSwitching": true,
+			"default": {
+				"type": "default"
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"render": "file:./render.php"
+}

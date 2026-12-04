@@ -1,0 +1,35 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "scm/carousel-slides",
+	"version": "1.1.0",
+	"title": "Carousel Slides",
+	"category": "design",
+	"icon": "images-alt2",
+	"description": "The scrolling area that holds the slides.",
+	"textdomain": "interactive-carousel",
+	"ancestor": [
+		"scm/carousel"
+	],
+	"allowedBlocks": [
+		"scm/carousel-slide"
+	],
+	"supports": {
+		"html": false,
+		"reusable": false,
+		"lock": false,
+		"interactivity": true,
+		"spacing": {
+			"blockGap": true,
+			"__experimentalSkipSerialization": [
+				"blockGap"
+			],
+			"__experimentalDefaultControls": {
+				"blockGap": true
+			}
+		}
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"render": "file:./render.php"
+}

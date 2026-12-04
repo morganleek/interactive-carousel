@@ -1,0 +1,69 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "scm/carousel-nav",
+  "version": "1.1.0",
+  "title": "Carousel Navigation",
+  "category": "design",
+  "icon": "ellipsis",
+  "description": "Buttons that jump straight to a slide or page.",
+  "textdomain": "interactive-carousel",
+  "ancestor": [
+    "scm/carousel"
+  ],
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "interactivity": true,
+    "color": {
+      "background": false,
+      "text": true
+    },
+    "spacing": {
+      "margin": [
+        "top",
+        "bottom"
+      ],
+      "blockGap": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true,
+      "__experimentalFontFamily": true,
+      "__experimentalFontWeight": true,
+      "__experimentalDefaultControls": {
+        "fontSize": true
+      }
+    },
+    "layout": {
+      "allowSwitching": false,
+      "allowInheriting": false,
+      "allowVerticalAlignment": false,
+      "allowSizingOnChildren": false,
+      "default": {
+        "type": "flex"
+      }
+    }
+  },
+  "attributes": {
+    "target": {
+      "type": "string",
+      "enum": [
+        "slide",
+        "page"
+      ],
+      "default": "slide"
+    },
+    "appearance": {
+      "type": "string",
+      "enum": [
+        "dots",
+        "numbers"
+      ],
+      "default": "dots"
+    }
+  },
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}

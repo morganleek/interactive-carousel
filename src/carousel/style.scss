@@ -1,0 +1,26 @@
+// Breakpoints match WordPress core's default viewport sizes.
+$tablet: 480px;
+$desktop: 782px;
+
+.wp-block-scm-carousel {
+	--scm-carousel-per-view: var(--scm-carousel-mobile, 1);
+
+	box-sizing: border-box;
+
+	// The browser's [hidden] rule loses to the flex layout classes.
+	[hidden] {
+		display: none !important;
+	}
+
+	@media (width > #{$tablet}) {
+		--scm-carousel-per-view: var(--scm-carousel-tablet, 2);
+	}
+
+	@media (width > #{$desktop}) {
+		--scm-carousel-per-view: var(--scm-carousel-desktop, 3);
+	}
+}
+
+.wp-block-scm-carousel > * + * {
+	margin-block-start: var(--wp--style--block-gap, 1.5rem);
+}

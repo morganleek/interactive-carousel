@@ -1,0 +1,47 @@
+.wp-block-scm-carousel-nav {
+	gap: 0.25em;
+}
+
+.scm-carousel-nav-button {
+	align-items: center;
+	background: none;
+	border: 0;
+	color: inherit;
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	justify-content: center;
+	min-height: 24px;
+	min-width: 24px;
+	padding: 0;
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 2px;
+	}
+
+	.has-dots > &::before {
+		border: 1px solid currentcolor;
+		border-radius: 50%;
+		box-sizing: border-box;
+		content: "";
+		height: 0.75em;
+		width: 0.75em;
+	}
+
+	.has-dots > &.is-current::before {
+		background: currentcolor;
+	}
+
+	.has-numbers > & {
+		border: 1px solid transparent;
+		height: 2.25em;
+		min-width: 2.25em;
+		padding: 0 0.5em;
+	}
+
+	.has-numbers > &.is-current {
+		border-color: currentcolor;
+		font-weight: 700;
+	}
+}
