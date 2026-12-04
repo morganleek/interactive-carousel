@@ -14,11 +14,15 @@ $mobile  = interactive_carousel_per_view( $attributes['slidesMobile'] );
 $tablet  = interactive_carousel_per_view( $attributes['slidesTablet'] );
 $desktop = interactive_carousel_per_view( $attributes['slidesDesktop'] );
 
-// The slides block has already rendered; it records how many slides it holds.
+// The track has already rendered, and records how many slides it holds. It is
+// either Carousel Slides or a Post Template; see interactive_carousel_tag_post_template().
 $total = 0;
 $tags  = new WP_HTML_Tag_Processor( $content );
-if ( $tags->next_tag( array( 'class_name' => 'wp-block-scm-carousel-slides' ) ) ) {
-	$total = (int) $tags->get_attribute( 'data-total' );
+while ( $tags->next_tag() ) {
+	if ( null !== $tags->get_attribute( 'data-total' ) ) {
+		$total = (int) $tags->get_attribute( 'data-total' );
+		break;
+	}
 }
 
 $wrapper = get_block_wrapper_attributes(
@@ -47,6 +51,6 @@ $context = wp_interactivity_data_wp_context(
 	'scm/carousel'
 );
 ?>
-<div <?php echo $wrapper; ?> data-wp-interactive="scm/carousel" <?php echo $context; ?>>
+<div <?php echo $wrapper; ?> data-wp-interactive="scm/carousel" <?php echo $context; ?> data-wp-init="callbacks.init">
 	<?php echo $content; ?>
 </div>

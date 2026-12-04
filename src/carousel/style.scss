@@ -24,3 +24,66 @@ $desktop: 782px;
 .wp-block-scm-carousel > * + * {
 	margin-block-start: var(--wp--style--block-gap, 1.5rem);
 }
+
+// Track styles live here rather than with Carousel Slides, because a
+// carousel built on a Query Loop has no Carousel Slides block to load them.
+// Carousel Slides, or the Post Template of a Query Loop inside a Carousel.
+// The doubled class outranks the Post Template's own layout styles.
+.wp-block-scm-carousel-slides,
+.wp-block-scm-carousel .wp-block-post-template.wp-block-post-template {
+	--scm-carousel-gap: var(--wp--style--block-gap, 1.5rem);
+
+	display: flex;
+	flex-wrap: nowrap;
+	gap: var(--scm-carousel-gap);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	// Makes the track the offset parent of its slides.
+	position: relative;
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 2px;
+	}
+
+	> * {
+		box-sizing: border-box;
+		flex: 0 0 calc((100% - (var(--scm-carousel-per-view, 1) - 1) * var(--scm-carousel-gap)) / var(--scm-carousel-per-view, 1));
+		margin-block: 0;
+		margin-inline: 0;
+		max-width: none;
+		min-width: 0;
+		overflow-wrap: anywhere;
+		scroll-snap-align: start;
+	}
+}
+
+// The track scrolls, so it can't use overflow: visible. Extending its padding
+// to the edges of the screen shows the neighbouring slides instead. The
+// !important rules override margins set by constrained layouts.
+.wp-block-scm-carousel.is-non-cropped .wp-block-scm-carousel-slides,
+.wp-block-scm-carousel.is-non-cropped .wp-block-post-template.wp-block-post-template {
+	// calc() needs the unit.
+	/* stylelint-disable length-zero-no-unit */
+	--scm-carousel-left: var(--scm-carousel-bleed-left, 0px);
+	--scm-carousel-right: var(--scm-carousel-bleed-right, 0px);
+	/* stylelint-enable length-zero-no-unit */
+
+	margin-left: calc(-1 * var(--scm-carousel-left)) !important;
+	margin-right: calc(-1 * var(--scm-carousel-right)) !important;
+	max-width: none !important;
+	padding-left: var(--scm-carousel-left);
+	padding-right: var(--scm-carousel-right);
+	scroll-padding-left: var(--scm-carousel-left);
+	scroll-padding-right: var(--scm-carousel-right);
+
+	&:focus-visible {
+		outline-offset: -2px;
+	}
+}

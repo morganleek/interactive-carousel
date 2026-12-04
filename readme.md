@@ -4,7 +4,7 @@
 - **Tags:** block, carousel, slider, interactivity-api
 - **Requires at least:** 6.9
 - **Requires PHP:** 7.4
-- **Stable tag:** 1.1.0
+- **Stable tag:** 1.2.0
 - **License:** GPL-2.0-or-later
 - **License URI:** https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ Scrolling uses the browser's native scroll snapping, so swiping works without a 
 | Block | Purpose |
 | --- | --- |
 | **Carousel** | The outer block, with the main settings. |
-| **Carousel Slides** | The scrolling area. Sets the space between slides. |
+| **Carousel Slides** | The scrolling area. Sets the space between slides. Not used in a Post Carousel. |
 | **Carousel Slide** | A single slide. |
 | **Carousel Arrows** | Previous and next buttons, together or as separate blocks. |
 | **Carousel Progress** | The current position, such as `1/5`, with an editable separator. |
@@ -45,6 +45,16 @@ Scrolling uses the browser's native scroll snapping, so swiping works without a 
 | **Arrows move by** | A full page or one slide. Also sets what the progress block counts. |
 | **Return to start at the end** | Arrows wrap around at either end. |
 | **Accessible label** | Describes the carousel to screen readers. |
+
+## Post Carousel
+
+To show posts, insert **Post Carousel** (a version of Carousel) or put a **Query Loop** inside a Carousel in place of Carousel Slides. Each post becomes a slide, and all the controls and settings work the same.
+
+- Choose the posts in the Query Loop's own settings. The carousel shows one page of results, so set **Items per page** to the number of slides you want.
+- Set the space between posts with the Post Template's **Block spacing**.
+- The Post Template's own layout setting (list or grid) is ignored inside a carousel.
+- Query pagination blocks don't belong inside a carousel.
+- In the editor, the dots and progress estimate the number of posts from **Items per page**.
 
 ## Frequently Asked Questions
 
@@ -80,6 +90,11 @@ npm run build
 Use `npm start` to rebuild on change. Edit files in `src`; `build` is generated.
 
 ## Changelog
+
+### 1.2.0
+
+- Added the Post Carousel: a Query Loop can supply the slides.
+- The carousel script now runs on the Carousel block, not Carousel Slides.
 
 ### 1.1.0
 

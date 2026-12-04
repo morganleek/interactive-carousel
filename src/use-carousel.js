@@ -1,5 +1,6 @@
 import { createBlock } from '@wordpress/blocks';
 import { store as blockEditorStore } from '@wordpress/block-editor';
+import { store as coreStore } from '@wordpress/core-data';
 import { useDispatch, useSelect } from '@wordpress/data';
 
 /**
@@ -30,18 +31,33 @@ export default function useCarousel( clientId ) {
 			// Breadth-first, so a carousel nested in a slide isn't matched.
 			const queue = rootId ? [ ...getBlockOrder( rootId ) ] : [];
 			let foundId;
-			while ( queue.length && ! foundId ) {
+			let queryId;
+			while ( queue.length && ! foundId && ! queryId ) {
 				const id = queue.shift();
-				if ( getBlockName( id ) === 'scm/carousel-slides' ) {
+				const name = getBlockName( id );
+				if ( name === 'scm/carousel-slides' ) {
 					foundId = id;
-				} else {
+				} else if ( name === 'core/query' ) {
+					queryId = id;
+				} else if ( name !== 'scm/carousel' ) {
 					queue.push( ...getBlockOrder( id ) );
 				}
 			}
 
+			// A Query Loop's posts aren't blocks, so estimate them from its
+			// posts per page, falling back to the Reading setting.
+			let queryTotal = 0;
+			if ( queryId ) {
+				queryTotal =
+					getBlockAttributes( queryId ).query?.perPage ||
+					select( coreStore ).getEntityRecord( 'root', 'site' )
+						?.posts_per_page ||
+					10;
+			}
+
 			return {
 				slidesId: foundId,
-				total: foundId ? getBlockOrder( foundId ).length : 0,
+				total: foundId ? getBlockOrder( foundId ).length : queryTotal,
 				attributes: rootId ? getBlockAttributes( rootId ) : null,
 			};
 		},

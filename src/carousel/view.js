@@ -1,17 +1,13 @@
 import { store, getContext, getElement } from '@wordpress/interactivity';
 
+import findTrack, { ROOT } from '../find-track';
 import updateBleed from '../update-bleed';
-
-const ROOT = '.wp-block-scm-carousel';
-const TRACK = '.wp-block-scm-carousel-slides';
-const SLIDE = '.wp-block-scm-carousel-slide';
 
 // While a track scrolls itself to a chosen slide, its intermediate positions
 // must not overwrite the index, or quick repeat clicks would be lost.
 const locks = new WeakMap();
 
-const getSlides = ( track ) =>
-	[ ...track.children ].filter( ( el ) => el.matches( SLIDE ) );
+const getSlides = ( track ) => [ ...track.children ];
 
 const getMaxIndex = ( { total, perView } ) => Math.max( 0, total - perView );
 
@@ -79,7 +75,10 @@ const scrollToIndex = ( track, context, index, instant = false ) => {
 	} );
 };
 
-const getTrack = () => getElement().ref.closest( ROOT )?.querySelector( TRACK );
+const getTrack = () => {
+	const root = getElement().ref.closest( ROOT );
+	return root && findTrack( root );
+};
 
 const goTo = ( index ) => {
 	const track = getTrack();
@@ -168,35 +167,29 @@ const { state } = store( 'scm/carousel', {
 		goToItem() {
 			goTo( getContext().item.index );
 		},
-		onScroll() {
-			const { ref } = getElement();
-			const context = getContext();
-			if ( locks.has( ref ) ) {
-				lock( ref, context, 150 );
-			} else {
-				syncIndex( ref, context );
-			}
-		},
 	},
 	callbacks: {
+		// Runs on the carousel, so it works for any kind of track.
 		init() {
-			const { ref } = getElement();
+			const track = findTrack( getElement().ref );
+			if ( ! track ) {
+				return;
+			}
 			const context = getContext();
-			const slides = getSlides( ref );
 
-			context.total = slides.length;
-			slides.forEach( ( slide, i ) =>
-				slide.setAttribute(
-					'aria-label',
-					format( state.i18n.slideLabel, i + 1, slides.length )
-				)
-			);
+			if ( ! track.hasAttribute( 'tabindex' ) ) {
+				track.tabIndex = 0;
+			}
+			if ( ! track.hasAttribute( 'aria-label' ) ) {
+				track.setAttribute( 'aria-label', state.i18n.slides );
+			}
 
 			// The stylesheet owns the breakpoints; read back its answer.
 			let lastSize;
+			let firstSlide;
 			const measure = () => {
 				// Ignore height changes, which would interrupt a scroll.
-				const size = [ slides[ 0 ], document.documentElement ]
+				const size = [ firstSlide, document.documentElement ]
 					.map( ( el ) => el?.getBoundingClientRect().width )
 					.join();
 				if ( size === lastSize ) {
@@ -205,29 +198,64 @@ const { state } = store( 'scm/carousel', {
 				lastSize = size;
 				const perView = parseInt(
 					window
-						.getComputedStyle( ref )
+						.getComputedStyle( track )
 						.getPropertyValue( '--scm-carousel-per-view' ),
 					10
 				);
 				context.perView = perView || 1;
-				updateBleed( ref );
-				scrollToIndex( ref, context, context.index, true );
+				updateBleed( track );
+				scrollToIndex( track, context, context.index, true );
 			};
 
 			// A slide resizes when the per-view count changes, even if the
-			// track itself doesn't. Runs once immediately on observe.
-			const observer = new window.ResizeObserver( measure );
-			observer.observe( ref );
-			// The track can move without resizing, which changes its bleed.
-			observer.observe( document.documentElement );
-			if ( slides[ 0 ] ) {
-				observer.observe( slides[ 0 ] );
-			}
+			// track itself doesn't. The track can also move without
+			// resizing, which changes its bleed.
+			const resizes = new window.ResizeObserver( measure );
+			resizes.observe( track );
+			resizes.observe( document.documentElement );
+
+			// Also runs when the slides change, such as when a Query Loop
+			// loads another page of posts.
+			const update = () => {
+				const slides = getSlides( track );
+				context.total = slides.length;
+				slides.forEach( ( slide, i ) =>
+					slide.setAttribute(
+						'aria-label',
+						format( state.i18n.slideLabel, i + 1, slides.length )
+					)
+				);
+				if ( slides[ 0 ] !== firstSlide ) {
+					if ( firstSlide ) {
+						resizes.unobserve( firstSlide );
+					}
+					firstSlide = slides[ 0 ];
+					if ( firstSlide ) {
+						resizes.observe( firstSlide );
+					}
+				}
+				lastSize = undefined;
+				measure();
+			};
+			update();
+			const mutations = new window.MutationObserver( update );
+			mutations.observe( track, { childList: true } );
+
+			const onScroll = () => {
+				if ( locks.has( track ) ) {
+					lock( track, context, 150 );
+				} else {
+					syncIndex( track, context );
+				}
+			};
+			track.addEventListener( 'scroll', onScroll, { passive: true } );
 
 			return () => {
-				observer.disconnect();
-				clearTimeout( locks.get( ref ) );
-				locks.delete( ref );
+				resizes.disconnect();
+				mutations.disconnect();
+				track.removeEventListener( 'scroll', onScroll );
+				clearTimeout( locks.get( track ) );
+				locks.delete( track );
 			};
 		},
 	},

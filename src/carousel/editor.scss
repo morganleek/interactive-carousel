@@ -1,4 +1,5 @@
 // Snapping fights with selecting and dragging slides in the editor.
-.wp-block-scm-carousel .wp-block-scm-carousel-slides {
+.wp-block-scm-carousel .wp-block-scm-carousel-slides,
+.wp-block-scm-carousel .wp-block-post-template {
 	scroll-snap-type: none;
 }

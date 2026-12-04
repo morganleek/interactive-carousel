@@ -12,6 +12,63 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * Converts a block gap attribute into a CSS value for --scm-carousel-gap.
+ *
+ * @param mixed $gap A CSS value, a spacing preset, or an array of them.
+ * @return string Empty when there is no usable value.
+ */
+function interactive_carousel_gap( $gap ) {
+	// Grid layouts store separate gaps; the carousel only needs the columns'.
+	if ( is_array( $gap ) ) {
+		$gap = $gap['left'] ?? $gap['top'] ?? '';
+	}
+	if ( ! is_string( $gap ) || '' === $gap ) {
+		return '';
+	}
+	if ( 0 === strpos( $gap, 'var:preset|spacing|' ) ) {
+		$gap = 'var(--wp--preset--spacing--' . _wp_to_kebab_case( substr( $gap, 19 ) ) . ')';
+	}
+	if ( preg_match( '/[;{}\\\\<>]/', $gap ) ) {
+		return '';
+	}
+	// A unitless zero is invalid inside calc().
+	return '0' === $gap ? '0px' : $gap;
+}
+
+/**
+ * Gives every Post Template the slide count and gap a carousel needs, so a
+ * Query Loop inside a Carousel can act as its slides. Outside a carousel the
+ * attributes do nothing.
+ *
+ * @param string $content Block markup.
+ * @param array  $block   Parsed block.
+ * @return string
+ */
+function interactive_carousel_tag_post_template( $content, $block ) {
+	$tags = new WP_HTML_Tag_Processor( $content );
+	if ( ! $tags->next_tag( array( 'class_name' => 'wp-block-post-template' ) ) ) {
+		return $content;
+	}
+	$tags->set_bookmark( 'template' );
+
+	$total = 0;
+	while ( $tags->next_tag( array( 'class_name' => 'wp-block-post' ) ) ) {
+		++$total;
+	}
+	$tags->seek( 'template' );
+	$tags->set_attribute( 'data-total', (string) $total );
+
+	$gap = interactive_carousel_gap( $block['attrs']['style']['spacing']['blockGap'] ?? '' );
+	if ( $gap ) {
+		$style = rtrim( (string) $tags->get_attribute( 'style' ), '; ' );
+		$tags->set_attribute( 'style', ltrim( $style . ';--scm-carousel-gap:' . $gap, ';' ) );
+	}
+
+	return $tags->get_updated_html();
+}
+add_filter( 'render_block_core/post-template', 'interactive_carousel_tag_post_template', 10, 2 );
+
+/**
  * Clamps a "slides per view" value.
  *
  * @param mixed $value Attribute value.
@@ -51,6 +108,7 @@ function interactive_carousel_register_state() {
 	$registered = true;
 
 	$i18n = array(
+		'slides'     => __( 'Slides', 'interactive-carousel' ),
 		/* translators: %d: slide number. */
 		'goToSlide'  => __( 'Go to slide %d', 'interactive-carousel' ),
 		/* translators: %d: page number. */

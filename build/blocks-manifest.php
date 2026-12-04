@@ -5,7 +5,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'scm/carousel',
-		'version' => '1.1.0',
+		'version' => '1.2.0',
 		'title' => 'Carousel',
 		'category' => 'design',
 		'icon' => 'slides',
@@ -76,11 +76,73 @@ return array(
 		'style' => 'file:./style-index.css',
 		'render' => 'file:./render.php'
 	),
+	'carousel-arrows' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'scm/carousel-arrows',
+		'version' => '1.2.0',
+		'title' => 'Carousel Arrows',
+		'category' => 'design',
+		'icon' => 'leftright',
+		'description' => 'Previous and next buttons for the carousel.',
+		'textdomain' => 'interactive-carousel',
+		'ancestor' => array(
+			'scm/carousel'
+		),
+		'supports' => array(
+			'anchor' => true,
+			'html' => false,
+			'interactivity' => true,
+			'color' => array(
+				'background' => false,
+				'text' => true
+			),
+			'spacing' => array(
+				'margin' => array(
+					'top',
+					'bottom'
+				),
+				'blockGap' => true
+			),
+			'typography' => array(
+				'fontSize' => true,
+				'lineHeight' => true,
+				'__experimentalFontFamily' => true,
+				'__experimentalFontWeight' => true,
+				'__experimentalDefaultControls' => array(
+					'fontSize' => true
+				)
+			),
+			'layout' => array(
+				'allowSwitching' => false,
+				'allowInheriting' => false,
+				'allowVerticalAlignment' => false,
+				'allowSizingOnChildren' => false,
+				'default' => array(
+					'type' => 'flex'
+				)
+			)
+		),
+		'attributes' => array(
+			'show' => array(
+				'type' => 'string',
+				'enum' => array(
+					'both',
+					'previous',
+					'next'
+				),
+				'default' => 'both'
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
 	'carousel-nav' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'scm/carousel-nav',
-		'version' => '1.1.0',
+		'version' => '1.2.0',
 		'title' => 'Carousel Navigation',
 		'category' => 'design',
 		'icon' => 'ellipsis',
@@ -145,11 +207,59 @@ return array(
 		'style' => 'file:./style-index.css',
 		'render' => 'file:./render.php'
 	),
+	'carousel-progress' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'scm/carousel-progress',
+		'version' => '1.2.0',
+		'title' => 'Carousel Progress',
+		'category' => 'design',
+		'icon' => 'editor-ol',
+		'description' => 'Shows the current page, such as 1/5.',
+		'textdomain' => 'interactive-carousel',
+		'ancestor' => array(
+			'scm/carousel'
+		),
+		'supports' => array(
+			'anchor' => true,
+			'html' => false,
+			'interactivity' => true,
+			'color' => array(
+				'background' => true,
+				'text' => true
+			),
+			'spacing' => array(
+				'margin' => array(
+					'top',
+					'bottom'
+				),
+				'padding' => true
+			),
+			'typography' => array(
+				'fontSize' => true,
+				'lineHeight' => true,
+				'__experimentalFontFamily' => true,
+				'__experimentalFontWeight' => true,
+				'__experimentalDefaultControls' => array(
+					'fontSize' => true
+				)
+			)
+		),
+		'attributes' => array(
+			'separator' => array(
+				'type' => 'string',
+				'default' => '/'
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
 	'carousel-slide' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'scm/carousel-slide',
-		'version' => '1.1.0',
+		'version' => '1.2.0',
 		'title' => 'Carousel Slide',
 		'category' => 'design',
 		'icon' => 'cover-image',
@@ -205,7 +315,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'scm/carousel-slides',
-		'version' => '1.1.0',
+		'version' => '1.2.0',
 		'title' => 'Carousel Slides',
 		'category' => 'design',
 		'icon' => 'images-alt2',
@@ -233,117 +343,6 @@ return array(
 			)
 		),
 		'editorScript' => 'file:./index.js',
-		'style' => 'file:./style-index.css',
-		'render' => 'file:./render.php'
-	),
-	'carousel-progress' => array(
-		'$schema' => 'https://schemas.wp.org/trunk/block.json',
-		'apiVersion' => 3,
-		'name' => 'scm/carousel-progress',
-		'version' => '1.1.0',
-		'title' => 'Carousel Progress',
-		'category' => 'design',
-		'icon' => 'editor-ol',
-		'description' => 'Shows the current page, such as 1/5.',
-		'textdomain' => 'interactive-carousel',
-		'ancestor' => array(
-			'scm/carousel'
-		),
-		'supports' => array(
-			'anchor' => true,
-			'html' => false,
-			'interactivity' => true,
-			'color' => array(
-				'background' => true,
-				'text' => true
-			),
-			'spacing' => array(
-				'margin' => array(
-					'top',
-					'bottom'
-				),
-				'padding' => true
-			),
-			'typography' => array(
-				'fontSize' => true,
-				'lineHeight' => true,
-				'__experimentalFontFamily' => true,
-				'__experimentalFontWeight' => true,
-				'__experimentalDefaultControls' => array(
-					'fontSize' => true
-				)
-			)
-		),
-		'attributes' => array(
-			'separator' => array(
-				'type' => 'string',
-				'default' => '/'
-			)
-		),
-		'editorScript' => 'file:./index.js',
-		'style' => 'file:./style-index.css',
-		'render' => 'file:./render.php'
-	),
-	'carousel-arrows' => array(
-		'$schema' => 'https://schemas.wp.org/trunk/block.json',
-		'apiVersion' => 3,
-		'name' => 'scm/carousel-arrows',
-		'version' => '1.1.0',
-		'title' => 'Carousel Arrows',
-		'category' => 'design',
-		'icon' => 'leftright',
-		'description' => 'Previous and next buttons for the carousel.',
-		'textdomain' => 'interactive-carousel',
-		'ancestor' => array(
-			'scm/carousel'
-		),
-		'supports' => array(
-			'anchor' => true,
-			'html' => false,
-			'interactivity' => true,
-			'color' => array(
-				'background' => false,
-				'text' => true
-			),
-			'spacing' => array(
-				'margin' => array(
-					'top',
-					'bottom'
-				),
-				'blockGap' => true
-			),
-			'typography' => array(
-				'fontSize' => true,
-				'lineHeight' => true,
-				'__experimentalFontFamily' => true,
-				'__experimentalFontWeight' => true,
-				'__experimentalDefaultControls' => array(
-					'fontSize' => true
-				)
-			),
-			'layout' => array(
-				'allowSwitching' => false,
-				'allowInheriting' => false,
-				'allowVerticalAlignment' => false,
-				'allowSizingOnChildren' => false,
-				'default' => array(
-					'type' => 'flex'
-				)
-			)
-		),
-		'attributes' => array(
-			'show' => array(
-				'type' => 'string',
-				'enum' => array(
-					'both',
-					'previous',
-					'next'
-				),
-				'default' => 'both'
-			)
-		),
-		'editorScript' => 'file:./index.js',
-		'style' => 'file:./style-index.css',
 		'render' => 'file:./render.php'
 	)
 );

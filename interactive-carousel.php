@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Interactive Carousel
  * Description:       Carousel slider with separate arrow, progress and navigation blocks, powered by the Interactivity API.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Author:            Morgan Leek

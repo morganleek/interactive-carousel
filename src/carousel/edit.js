@@ -12,8 +12,11 @@ import {
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
+import { useRefEffect } from '@wordpress/compose';
 
 import AddSlideToolbar from '../add-slide-toolbar';
+import findTrack from '../find-track';
+import updateBleed from '../update-bleed';
 import useCarousel from '../use-carousel';
 
 const slide = ( number ) => [
@@ -42,23 +45,25 @@ const slide = ( number ) => [
 	],
 ];
 
+export const CONTROLS = [
+	'core/group',
+	{
+		layout: {
+			type: 'flex',
+			flexWrap: 'wrap',
+			justifyContent: 'space-between',
+		},
+	},
+	[
+		[ 'scm/carousel-arrows' ],
+		[ 'scm/carousel-nav' ],
+		[ 'scm/carousel-progress' ],
+	],
+];
+
 const TEMPLATE = [
 	[ 'scm/carousel-slides', {}, [ 1, 2, 3, 4, 5 ].map( slide ) ],
-	[
-		'core/group',
-		{
-			layout: {
-				type: 'flex',
-				flexWrap: 'wrap',
-				justifyContent: 'space-between',
-			},
-		},
-		[
-			[ 'scm/carousel-arrows' ],
-			[ 'scm/carousel-nav' ],
-			[ 'scm/carousel-progress' ],
-		],
-	],
+	CONTROLS,
 ];
 
 const PER_VIEW = [
@@ -70,7 +75,34 @@ const PER_VIEW = [
 export default function Edit( { attributes, setAttributes, clientId } ) {
 	const { cropped, step, loop, label } = attributes;
 	const { slidesId, addSlide } = useCarousel( clientId );
+	// Keeps the Non Cropped preview reaching the edges of the canvas. The
+	// track can appear or change later, so watch the whole carousel.
+	const ref = useRefEffect( ( root ) => {
+		const { defaultView, documentElement } = root.ownerDocument;
+		let frame;
+		const update = () => {
+			defaultView.cancelAnimationFrame( frame );
+			frame = defaultView.requestAnimationFrame( () => {
+				const track = findTrack( root );
+				if ( track ) {
+					updateBleed( track );
+				}
+			} );
+		};
+		const resizes = new defaultView.ResizeObserver( update );
+		resizes.observe( root );
+		resizes.observe( documentElement );
+		const mutations = new defaultView.MutationObserver( update );
+		mutations.observe( root, { childList: true, subtree: true } );
+		update();
+		return () => {
+			resizes.disconnect();
+			mutations.disconnect();
+			defaultView.cancelAnimationFrame( frame );
+		};
+	}, [] );
 	const blockProps = useBlockProps( {
+		ref,
 		className: cropped ? undefined : 'is-non-cropped',
 		style: {
 			'--scm-carousel-mobile': attributes.slidesMobile,
