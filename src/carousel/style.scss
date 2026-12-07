@@ -64,6 +64,15 @@ $desktop: 782px;
 	}
 }
 
+// A fading track only moves when the carousel moves it, so it can't be scrolled
+// by hand. view.js turns horizontal swipes and arrow keys into moves instead.
+// Only the front end adds .is-fade, so the editor can still scroll.
+.wp-block-scm-carousel.is-fade .wp-block-scm-carousel-slides,
+.wp-block-scm-carousel.is-fade .wp-block-post-template.wp-block-post-template {
+	overflow-x: hidden;
+	touch-action: pan-y;
+}
+
 // The track scrolls, so it can't use overflow: visible. Extending its padding
 // to the edges of the screen shows the neighbouring slides instead. The
 // !important rules override margins set by constrained layouts.

@@ -38,6 +38,14 @@
       "type": "boolean",
       "default": false
     },
+    "transition": {
+      "type": "string",
+      "enum": [
+        "slide",
+        "fade"
+      ],
+      "default": "slide"
+    },
     "cropped": {
       "type": "boolean",
       "default": true

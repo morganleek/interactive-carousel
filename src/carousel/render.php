@@ -27,7 +27,15 @@ while ( $tags->next_tag() ) {
 
 $wrapper = get_block_wrapper_attributes(
 	array(
-		'class'                => $attributes['cropped'] ? '' : 'is-non-cropped',
+		'class'                => implode(
+			' ',
+			array_filter(
+				array(
+					$attributes['cropped'] ? '' : 'is-non-cropped',
+					'fade' === $attributes['transition'] ? 'is-fade' : '',
+				)
+			)
+		),
 		'style'                => sprintf(
 			'--scm-carousel-mobile:%d;--scm-carousel-tablet:%d;--scm-carousel-desktop:%d;',
 			$mobile,
@@ -42,11 +50,12 @@ $wrapper = get_block_wrapper_attributes(
 
 $context = wp_interactivity_data_wp_context(
 	array(
-		'index'   => 0,
-		'total'   => $total,
-		'perView' => $desktop,
-		'step'    => $attributes['step'],
-		'loop'    => $attributes['loop'],
+		'index'      => 0,
+		'total'      => $total,
+		'perView'    => $desktop,
+		'step'       => $attributes['step'],
+		'loop'       => $attributes['loop'],
+		'transition' => $attributes['transition'],
 	),
 	'scm/carousel'
 );

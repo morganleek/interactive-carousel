@@ -73,7 +73,7 @@ const PER_VIEW = [
 ];
 
 export default function Edit( { attributes, setAttributes, clientId } ) {
-	const { cropped, step, loop, label } = attributes;
+	const { cropped, step, loop, transition, label } = attributes;
 	const { slidesId, addSlide } = useCarousel( clientId );
 	// Keeps the Non Cropped preview reaching the edges of the canvas. The
 	// track can appear or change later, so watch the whole carousel.
@@ -194,6 +194,33 @@ export default function Edit( { attributes, setAttributes, clientId } ) {
 						] }
 						onChange={ ( value ) =>
 							setAttributes( { step: value } )
+						}
+					/>
+					<SelectControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={ __( 'Transition', 'interactive-carousel' ) }
+						help={
+							transition === 'fade'
+								? __(
+										'Slides fade out and back in. Visitors move with the controls, swipes or arrow keys rather than scrolling. Shown on the site, not in the editor.',
+										'interactive-carousel'
+									)
+								: undefined
+						}
+						value={ transition }
+						options={ [
+							{
+								value: 'slide',
+								label: __( 'Slide', 'interactive-carousel' ),
+							},
+							{
+								value: 'fade',
+								label: __( 'Fade', 'interactive-carousel' ),
+							},
+						] }
+						onChange={ ( value ) =>
+							setAttributes( { transition: value } )
 						}
 					/>
 					<ToggleControl

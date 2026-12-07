@@ -41,6 +41,14 @@ return array(
 				'type' => 'boolean',
 				'default' => false
 			),
+			'transition' => array(
+				'type' => 'string',
+				'enum' => array(
+					'slide',
+					'fade'
+				),
+				'default' => 'slide'
+			),
 			'cropped' => array(
 				'type' => 'boolean',
 				'default' => true

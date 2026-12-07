@@ -60,19 +60,90 @@ const lock = ( track, context, delay ) => {
 	);
 };
 
-const scrollToIndex = ( track, context, index, instant = false ) => {
-	const isRtl = window.getComputedStyle( track ).direction === 'rtl';
-	const reduceMotion = window.matchMedia(
-		'(prefers-reduced-motion: reduce)'
-	).matches;
+const isRtl = ( track ) => window.getComputedStyle( track ).direction === 'rtl';
 
-	context.index = Math.max( 0, Math.min( index, getMaxIndex( context ) ) );
+// Moves the track to context.index.
+const scrollTrack = ( track, context, instant ) => {
 	// Long enough for the first scroll event, which then shortens it.
 	lock( track, context, 1000 );
 	track.scrollTo( {
-		left: context.index * getStride( track ) * ( isRtl ? -1 : 1 ),
-		behavior: instant || reduceMotion ? 'instant' : 'smooth',
+		left: context.index * getStride( track ) * ( isRtl( track ) ? -1 : 1 ),
+		behavior: instant ? 'instant' : 'smooth',
 	} );
+};
+
+// Duration of each half of a fade, in milliseconds.
+const FADE = 250;
+const fades = new WeakMap();
+
+// Fades the track out, jumps to context.index, then fades it back in.
+const fadeTrack = ( track, context ) => {
+	const running = fades.get( track );
+	// A fade on its way out jumps to the newest index when it gets there.
+	if ( running?.phase === 'out' ) {
+		return;
+	}
+	// A fade on its way back in turns around from where it is.
+	const from = parseFloat( window.getComputedStyle( track ).opacity );
+	running?.animation.cancel();
+
+	const fadeOut = track.animate( [ { opacity: from }, { opacity: 0 } ], {
+		duration: FADE * from,
+		easing: 'ease-in',
+		fill: 'forwards',
+	} );
+	const fade = { phase: 'out', animation: fadeOut };
+	fades.set( track, fade );
+
+	fadeOut.finished
+		.then( () => {
+			scrollTrack( track, context, true );
+			fade.phase = 'in';
+			fade.animation = track.animate(
+				[ { opacity: 0 }, { opacity: 1 } ],
+				{ duration: FADE, easing: 'ease-out' }
+			);
+			fadeOut.cancel();
+			return fade.animation.finished;
+		} )
+		.then(
+			() => {
+				if ( fades.get( track ) === fade ) {
+					fades.delete( track );
+				}
+			},
+			// Cancelled by a newer fade, which has taken over.
+			() => {}
+		);
+};
+
+const scrollToIndex = ( track, context, index, instant = false ) => {
+	context.index = Math.max( 0, Math.min( index, getMaxIndex( context ) ) );
+
+	// A fade doesn't move anything on screen, so it suits reduced motion.
+	if ( ! instant && context.transition === 'fade' ) {
+		fadeTrack( track, context );
+		return;
+	}
+	const reduceMotion = window.matchMedia(
+		'(prefers-reduced-motion: reduce)'
+	).matches;
+	scrollTrack( track, context, instant || reduceMotion );
+};
+
+// Moves to the next (1) or previous (-1) stop, looping if allowed.
+const move = ( track, context, direction ) => {
+	const stops = getStops( context );
+	let stop =
+		direction > 0
+			? stops.find( ( i ) => i > context.index )
+			: stops.findLast( ( i ) => i < context.index );
+	if ( stop === undefined && context.loop ) {
+		stop = direction > 0 ? 0 : getMaxIndex( context );
+	}
+	if ( stop !== undefined ) {
+		scrollToIndex( track, context, stop );
+	}
 };
 
 const getTrack = () => {
@@ -85,6 +156,56 @@ const goTo = ( index ) => {
 	if ( track ) {
 		scrollToIndex( track, getContext(), index );
 	}
+};
+
+// A fading track can't be scrolled by hand, so it handles swipes and arrow
+// keys itself. Returns a cleanup function.
+const SWIPE = 40;
+const addFadeControls = ( track, context ) => {
+	// Left and right are swapped in right-to-left languages.
+	const sign = () => ( isRtl( track ) ? -1 : 1 );
+	let startX;
+
+	const onPointerDown = ( event ) => {
+		startX = event.pointerType === 'mouse' ? undefined : event.clientX;
+	};
+	const onPointerUp = ( event ) => {
+		if ( startX === undefined ) {
+			return;
+		}
+		const distance = event.clientX - startX;
+		startX = undefined;
+		if ( Math.abs( distance ) >= SWIPE ) {
+			move( track, context, distance < 0 ? sign() : -sign() );
+		}
+	};
+	const onPointerCancel = () => {
+		startX = undefined;
+	};
+	const onKeyDown = ( event ) => {
+		// Only when the track itself has focus, not a link inside a slide.
+		if ( event.target !== track ) {
+			return;
+		}
+		const keys = { ArrowRight: sign(), ArrowLeft: -sign() };
+		if ( keys[ event.key ] ) {
+			event.preventDefault();
+			move( track, context, keys[ event.key ] );
+		}
+	};
+
+	track.addEventListener( 'pointerdown', onPointerDown );
+	track.addEventListener( 'pointerup', onPointerUp );
+	track.addEventListener( 'pointercancel', onPointerCancel );
+	track.addEventListener( 'keydown', onKeyDown );
+	return () => {
+		track.removeEventListener( 'pointerdown', onPointerDown );
+		track.removeEventListener( 'pointerup', onPointerUp );
+		track.removeEventListener( 'pointercancel', onPointerCancel );
+		track.removeEventListener( 'keydown', onKeyDown );
+		fades.get( track )?.animation.cancel();
+		fades.delete( track );
+	};
 };
 
 const { state } = store( 'scm/carousel', {
@@ -145,23 +266,15 @@ const { state } = store( 'scm/carousel', {
 	},
 	actions: {
 		next() {
-			const context = getContext();
-			const stop = getStops( context ).find( ( i ) => i > context.index );
-			if ( stop !== undefined ) {
-				goTo( stop );
-			} else if ( context.loop ) {
-				goTo( 0 );
+			const track = getTrack();
+			if ( track ) {
+				move( track, getContext(), 1 );
 			}
 		},
 		previous() {
-			const context = getContext();
-			const stop = getStops( context ).findLast(
-				( i ) => i < context.index
-			);
-			if ( stop !== undefined ) {
-				goTo( stop );
-			} else if ( context.loop ) {
-				goTo( getMaxIndex( context ) );
+			const track = getTrack();
+			if ( track ) {
+				move( track, getContext(), -1 );
 			}
 		},
 		goToItem() {
@@ -250,7 +363,13 @@ const { state } = store( 'scm/carousel', {
 			};
 			track.addEventListener( 'scroll', onScroll, { passive: true } );
 
+			const removeFadeControls =
+				context.transition === 'fade'
+					? addFadeControls( track, context )
+					: () => {};
+
 			return () => {
+				removeFadeControls();
 				resizes.disconnect();
 				mutations.disconnect();
 				track.removeEventListener( 'scroll', onScroll );
