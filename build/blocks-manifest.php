@@ -5,7 +5,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'scm/carousel',
-		'version' => '1.2.0',
+		'version' => '1.3.0',
 		'title' => 'Carousel',
 		'category' => 'design',
 		'icon' => 'slides',
@@ -88,11 +88,11 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'scm/carousel-arrows',
-		'version' => '1.2.0',
+		'version' => '1.3.0',
 		'title' => 'Carousel Arrows',
 		'category' => 'design',
 		'icon' => 'leftright',
-		'description' => 'Previous and next buttons for the carousel.',
+		'description' => 'Holds the previous and next arrows side by side.',
 		'textdomain' => 'interactive-carousel',
 		'ancestor' => array(
 			'scm/carousel'
@@ -131,26 +131,19 @@ return array(
 				)
 			)
 		),
-		'attributes' => array(
-			'show' => array(
-				'type' => 'string',
-				'enum' => array(
-					'both',
-					'previous',
-					'next'
-				),
-				'default' => 'both'
-			)
-		),
 		'editorScript' => 'file:./index.js',
 		'style' => 'file:./style-index.css',
-		'render' => 'file:./render.php'
+		'render' => 'file:./render.php',
+		'allowedBlocks' => array(
+			'scm/carousel-previous',
+			'scm/carousel-next'
+		)
 	),
 	'carousel-nav' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'scm/carousel-nav',
-		'version' => '1.2.0',
+		'version' => '1.3.0',
 		'title' => 'Carousel Navigation',
 		'category' => 'design',
 		'icon' => 'ellipsis',
@@ -215,11 +208,89 @@ return array(
 		'style' => 'file:./style-index.css',
 		'render' => 'file:./render.php'
 	),
+	'carousel-next' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'scm/carousel-next',
+		'version' => '1.3.0',
+		'title' => 'Carousel Next Arrow',
+		'category' => 'design',
+		'icon' => 'arrow-right-alt2',
+		'description' => 'Moves the carousel forward.',
+		'textdomain' => 'interactive-carousel',
+		'keywords' => array(
+			'arrow',
+			'button'
+		),
+		'ancestor' => array(
+			'scm/carousel'
+		),
+		'supports' => array(
+			'anchor' => true,
+			'html' => false,
+			'interactivity' => true,
+			'color' => array(
+				'background' => false,
+				'text' => true
+			),
+			'spacing' => array(
+				'margin' => true
+			),
+			'typography' => array(
+				'fontSize' => true,
+				'__experimentalDefaultControls' => array(
+					'fontSize' => true
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
+	'carousel-previous' => array(
+		'$schema' => 'https://schemas.wp.org/trunk/block.json',
+		'apiVersion' => 3,
+		'name' => 'scm/carousel-previous',
+		'version' => '1.3.0',
+		'title' => 'Carousel Previous Arrow',
+		'category' => 'design',
+		'icon' => 'arrow-left-alt2',
+		'description' => 'Moves the carousel back.',
+		'textdomain' => 'interactive-carousel',
+		'keywords' => array(
+			'arrow',
+			'button'
+		),
+		'ancestor' => array(
+			'scm/carousel'
+		),
+		'supports' => array(
+			'anchor' => true,
+			'html' => false,
+			'interactivity' => true,
+			'color' => array(
+				'background' => false,
+				'text' => true
+			),
+			'spacing' => array(
+				'margin' => true
+			),
+			'typography' => array(
+				'fontSize' => true,
+				'__experimentalDefaultControls' => array(
+					'fontSize' => true
+				)
+			)
+		),
+		'editorScript' => 'file:./index.js',
+		'style' => 'file:./style-index.css',
+		'render' => 'file:./render.php'
+	),
 	'carousel-progress' => array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'scm/carousel-progress',
-		'version' => '1.2.0',
+		'version' => '1.3.0',
 		'title' => 'Carousel Progress',
 		'category' => 'design',
 		'icon' => 'editor-ol',
@@ -267,7 +338,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'scm/carousel-slide',
-		'version' => '1.2.0',
+		'version' => '1.3.0',
 		'title' => 'Carousel Slide',
 		'category' => 'design',
 		'icon' => 'cover-image',
@@ -323,7 +394,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'scm/carousel-slides',
-		'version' => '1.2.0',
+		'version' => '1.3.0',
 		'title' => 'Carousel Slides',
 		'category' => 'design',
 		'icon' => 'images-alt2',

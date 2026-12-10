@@ -1,19 +1,32 @@
 <?php
 /**
- * @var array $attributes Block attributes.
+ * @var array    $attributes Block attributes.
+ * @var string   $content    Inner blocks' markup.
+ * @var WP_Block $block      Block instance.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$buttons = array(
-	'previous' => array( __( 'Previous', 'interactive-carousel' ), 'actions.previous', 'state.isPrevDisabled', 'M15 5l-7 7 7 7' ),
-	'next'     => array( __( 'Next', 'interactive-carousel' ), 'actions.next', 'state.isNextDisabled', 'M9 5l7 7-7 7' ),
-);
-
-if ( 'both' !== $attributes['show'] ) {
-	$buttons = array_intersect_key( $buttons, array( $attributes['show'] => true ) );
+// Before 1.3.0 the buttons weren't inner blocks, and "show" chose them. Draw
+// those until the post is saved again.
+if ( empty( $block->parsed_block['innerBlocks'] ) ) {
+	$show    = $block->parsed_block['attrs']['show'] ?? 'both';
+	$content = '';
+	foreach ( 'both' === $show ? array( 'previous', 'next' ) : array( $show ) as $direction ) {
+		if ( in_array( $direction, array( 'previous', 'next' ), true ) ) {
+			$content .= render_block(
+				array(
+					'blockName'    => 'scm/carousel-' . $direction,
+					'attrs'        => array(),
+					'innerBlocks'  => array(),
+					'innerHTML'    => '',
+					'innerContent' => array(),
+				)
+			);
+		}
+	}
 }
 ?>
 <div
@@ -21,15 +34,5 @@ if ( 'both' !== $attributes['show'] ) {
 	data-wp-interactive="scm/carousel"
 	data-wp-bind--hidden="state.isStatic"
 >
-	<?php foreach ( $buttons as $direction => list( $label, $action, $disabled, $path ) ) : ?>
-		<button
-			type="button"
-			class="scm-carousel-arrow is-<?php echo esc_attr( $direction ); ?>"
-			aria-label="<?php echo esc_attr( $label ); ?>"
-			data-wp-on--click="<?php echo esc_attr( $action ); ?>"
-			data-wp-bind--aria-disabled="<?php echo esc_attr( $disabled ); ?>"
-		>
-			<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="<?php echo esc_attr( $path ); ?>" /></svg>
-		</button>
-	<?php endforeach; ?>
+	<?php echo $content; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 </div>

@@ -4,7 +4,7 @@
 - **Tags:** block, carousel, slider, interactivity-api
 - **Requires at least:** 6.9
 - **Requires PHP:** 7.4
-- **Stable tag:** 1.2.0
+- **Stable tag:** 1.3.0
 - **License:** GPL-2.0-or-later
 - **License URI:** https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,7 +23,9 @@ Scrolling uses the browser's native scroll snapping, so swiping works without a 
 | **Carousel** | The outer block, with the main settings. |
 | **Carousel Slides** | The scrolling area. Sets the space between slides. Not used in a Post Carousel. |
 | **Carousel Slide** | A single slide. |
-| **Carousel Arrows** | Previous and next buttons, together or as separate blocks. |
+| **Carousel Arrows** | Holds the previous and next arrows side by side. |
+| **Carousel Previous Arrow** | Moves back. Can go inside Carousel Arrows or anywhere else in the carousel. |
+| **Carousel Next Arrow** | Moves forward. Can go inside Carousel Arrows or anywhere else in the carousel. |
 | **Carousel Progress** | The current position, such as `1/5`, with an editable separator. |
 | **Carousel Navigation** | Dots or numbers that jump to a slide or page. |
 
@@ -90,6 +92,11 @@ npm run build
 Use `npm start` to rebuild on change. Edit files in `src`; `build` is generated.
 
 ## Changelog
+
+### 1.3.0
+
+- The previous and next arrows are now separate blocks, each with its own colour, size and spacing. Carousel Arrows holds them.
+- Existing Carousel Arrows blocks change to the new arrow blocks when the post is next edited, and keep working until then.
 
 ### 1.2.0
 

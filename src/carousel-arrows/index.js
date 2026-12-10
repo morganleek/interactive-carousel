@@ -1,35 +1,31 @@
-import { registerBlockType } from '@wordpress/blocks';
-import { __ } from '@wordpress/i18n';
+import { createBlock, registerBlockType } from '@wordpress/blocks';
+import { InnerBlocks } from '@wordpress/block-editor';
 
 import './style.scss';
 import metadata from './block.json';
 import Edit from './edit';
 
-const variation = ( show, title ) => ( {
-	name: show,
-	title,
-	attributes: { show },
-	isActive: [ 'show' ],
-	scope: [ 'inserter', 'transform' ],
-} );
+// Before 1.3.0 this block drew the buttons itself, choosing them with "show".
+const v1 = {
+	attributes: {
+		show: {
+			type: 'string',
+			enum: [ 'both', 'previous', 'next' ],
+			default: 'both',
+		},
+	},
+	save: () => null,
+	isEligible: ( attributes, innerBlocks ) => ! innerBlocks.length,
+	migrate: ( { show, ...attributes } ) => [
+		attributes,
+		( show === 'both' ? [ 'previous', 'next' ] : [ show ] ).map(
+			( direction ) => createBlock( `scm/carousel-${ direction }` )
+		),
+	],
+};
 
 registerBlockType( metadata.name, {
 	edit: Edit,
-	variations: [
-		{
-			...variation(
-				'both',
-				__( 'Carousel Arrows', 'interactive-carousel' )
-			),
-			isDefault: true,
-		},
-		variation(
-			'previous',
-			__( 'Carousel Previous Arrow', 'interactive-carousel' )
-		),
-		variation(
-			'next',
-			__( 'Carousel Next Arrow', 'interactive-carousel' )
-		),
-	],
+	save: () => <InnerBlocks.Content />,
+	deprecated: [ v1 ],
 } );

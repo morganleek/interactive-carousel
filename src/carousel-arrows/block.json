@@ -2,11 +2,11 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "scm/carousel-arrows",
-	"version": "1.2.0",
+	"version": "1.3.0",
 	"title": "Carousel Arrows",
 	"category": "design",
 	"icon": "leftright",
-	"description": "Previous and next buttons for the carousel.",
+	"description": "Holds the previous and next arrows side by side.",
 	"textdomain": "interactive-carousel",
 	"ancestor": [
 		"scm/carousel"
@@ -45,18 +45,11 @@
 			}
 		}
 	},
-	"attributes": {
-		"show": {
-			"type": "string",
-			"enum": [
-				"both",
-				"previous",
-				"next"
-			],
-			"default": "both"
-		}
-	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",
-	"render": "file:./render.php"
+	"render": "file:./render.php",
+	"allowedBlocks": [
+		"scm/carousel-previous",
+		"scm/carousel-next"
+	]
 }

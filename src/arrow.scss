@@ -1,0 +1,40 @@
+.scm-carousel-arrow {
+	align-items: center;
+	background: none;
+	border: 1px solid currentcolor;
+	border-radius: 50%;
+	color: inherit;
+	cursor: pointer;
+	display: inline-flex;
+	font: inherit;
+	height: 2.75em;
+	justify-content: center;
+	min-height: 24px;
+	min-width: 24px;
+	padding: 0;
+	width: 2.75em;
+
+	svg {
+		fill: none;
+		height: 1.5em;
+		stroke: currentcolor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+		width: 1.5em;
+	}
+
+	&[aria-disabled="true"] {
+		cursor: default;
+		opacity: 0.4;
+	}
+
+	&:focus-visible {
+		outline: 2px solid currentcolor;
+		outline-offset: 2px;
+	}
+
+	&:dir(rtl) svg {
+		transform: scaleX(-1);
+	}
+}
